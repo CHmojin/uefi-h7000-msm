@@ -11,6 +11,7 @@
 
 [Packages]
   MdePkg/MdePkg.dec
+  UniXNUPkg/UniXNUPkg.dec
 
 [LibraryClasses]
   BaseLib
