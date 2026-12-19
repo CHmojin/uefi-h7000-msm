@@ -27,5 +27,17 @@
   gRenegadePkgTokenSpaceGuid.PcdDeviceProduct|"S5"
   gRenegadePkgTokenSpaceGuid.PcdDeviceCodeName|"h7000"
 
+[LibraryClasses.common]
+  # UniXNU boot manager: the shared library is compiled into the application
+  # and the DXE driver; FdtLib and HobLib come from QcomCommonDsc.inc.
+  UniXNULib|UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+
 [Components.common]
   Platform/Bbkedu/sdm660/UsbProbeDxe/UsbProbeDxe.inf
+
+  # UniXNU: boot manager application, the registrar driver that puts it at
+  # the front of BootOrder, the initrd block device and the XNU loader.
+  UniXNUPkg/Application/UniXNU/UniXNU.inf
+  UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+  UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  DarwinBootPkg/Driver/DarwinBoot.inf

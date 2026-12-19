@@ -12,6 +12,7 @@
 #include <Ppi/GuidedSectionExtraction.h>
 
 #include "Pi.h"
+#include "UniXNUEntryHob.h"
 
 #define IS_XIP()  (((UINT64)FixedPcdGet64 (PcdFdBaseAddress) > mSystemMemoryEnd) ||\
                   ((FixedPcdGet64 (PcdFdBaseAddress) + FixedPcdGet32 (PcdFdSize)) <= FixedPcdGet64 (PcdSystemMemoryBase)))
@@ -88,6 +89,10 @@ PrePiMain(
 
   // TODO: Call CpuPei as a library
   BuildCpuHob (ArmGetPhysicalAddressBits (), PcdGet8 (PcdPrePiCpuIoSize));
+
+  // UniXNU's initrd driver looks for the bootloader's FDT address in this HOB,
+  // as Mu-Silicium's SEC does; edk2-msm keeps it at PcdDeviceTreeStore.
+  BuildUniXnUEntryArgHob ();
 
   // Set the Boot Mode
   SetBootMode (BOOT_WITH_DEFAULT_SETTINGS);

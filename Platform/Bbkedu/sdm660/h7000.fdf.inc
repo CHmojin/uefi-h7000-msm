@@ -15,4 +15,9 @@ FILE FREEFORM = 7E374E25-8E01-4FEE-87F2-390C23C606CD {
 
 // Mainline device tree blob
 
-
+// UniXNU: boot manager application, registrar driver, initrd volume and the
+// XNU loader. The same four modules the Mu-Silicium tree carries.
+INF UniXNUPkg/Application/UniXNU/UniXNU.inf
+INF UniXNUPkg/Driver/UniXNUDxe/UniXNUDxe.inf
+INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+INF DarwinBootPkg/Driver/DarwinBoot.inf
