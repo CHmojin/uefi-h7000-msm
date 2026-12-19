@@ -1,10 +1,10 @@
 /** @file
   Compatibility shim: UniXNU is written against the newer MdePkg BaseFdtLib
-  API (FdtGetProp, FdtSetProp, ...). The edk2 revision pinned by edk2-msm
-  (e7aac7fc) predates that library and ships the older libfdt API
-  (EmbeddedPkg/Library/FdtLib, EmbeddedPkg/Include/libfdt.h) under different
-  names. Map the Fdt* names onto the functions the FdtLib class already
-  exports so the UniXNU sources compile unchanged on this tree.
+  API (FdtGetProp, FdtSetProp, Fdt32ToCpu, FDT_HEADER, ...). The edk2 revision
+  pinned by edk2-msm (e7aac7fc) predates that library and ships the older
+  libfdt API (EmbeddedPkg/Library/FdtLib, EmbeddedPkg/Include/libfdt.h) under
+  different names. Map the Fdt* names onto the libfdt functions the FdtLib
+  class already exports so the UniXNU sources compile unchanged on this tree.
 
   SPDX-License-Identifier: BSD-2-Clause-Patent
 **/
@@ -13,6 +13,63 @@
 
 #include <Base.h>
 #include <libfdt.h>
+
+//
+// FDT header and node/property layouts (MdePkg BaseFdtLib FdtLib.h) are
+// ABI-identical to libfdt's on-disk structures.
+//
+typedef struct {
+  UINT32    Magic;
+  UINT32    TotalSize;
+  UINT32    OffsetDtStruct;
+  UINT32    OffsetDtStrings;
+  UINT32    OffsetMemRsvmap;
+  UINT32    Version;
+  UINT32    LastCompVersion;
+  UINT32    BootCpuidPhys;
+  UINT32    SizeDtStrings;
+  UINT32    SizeDtStruct;
+} FDT_HEADER;
+
+static inline UINT32
+Fdt32ToCpu (
+  IN UINT32  Value
+  )
+{
+  return fdt32_to_cpu (Value);
+}
+
+static inline UINT32
+CpuToFdt32 (
+  IN UINT32  Value
+  )
+{
+  return cpu_to_fdt32 (Value);
+}
+
+static inline UINT64
+Fdt64ToCpu (
+  IN UINT64  Value
+  )
+{
+  return (UINT64)fdt64_to_cpu (Value);
+}
+
+static inline UINT64
+CpuToFdt64 (
+  IN UINT64  Value
+  )
+{
+  return (UINT64)cpu_to_fdt64 (Value);
+}
+
+#define FdtGetHeader(Fdt, Field)  (Fdt32ToCpu (((const FDT_HEADER *)(Fdt))->Field))
+#define FdtMagic(Fdt)             (FdtGetHeader ((Fdt), Magic))
+#define FdtTotalSize(Fdt)         (FdtGetHeader ((Fdt), TotalSize))
+#define FdtOffsetDtStruct(Fdt)    (FdtGetHeader ((Fdt), OffsetDtStruct))
+#define FdtOffsetDtStrings(Fdt)   (FdtGetHeader ((Fdt), OffsetDtStrings))
+#define FdtOffsetMemRsvmap(Fdt)   (FdtGetHeader ((Fdt), OffsetMemRsvmap))
+#define FdtVersion(Fdt)           (FdtGetHeader ((Fdt), Version))
 
 #define FdtCheckHeader(p)                     fdt_check_header (p)
 #define FdtPathOffset(fdt, path)              fdt_path_offset (fdt, path)
@@ -25,7 +82,6 @@
 #define FdtOverlayApply(fdt, ov)              fdt_overlay_apply (fdt, ov)
 #define FdtOpenInto(fdt, buf, size)           fdt_open_into (fdt, buf, size)
 #define FdtPack(fdt)                          fdt_pack (fdt)
-#define FdtTotalSize(fdt)                     fdt_totalsize (fdt)
 #define FdtStrerror(err)                      fdt_strerror (err)
 
 //
