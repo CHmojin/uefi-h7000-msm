@@ -11,30 +11,29 @@
 #ifndef _UNIXNU_FDTLIB_COMPAT_H_
 #define _UNIXNU_FDTLIB_COMPAT_H_
 
+#include <Base.h>
 #include <libfdt.h>
 
-#define FdtCheckHeader(p)                  fdt_check_header (p)
-#define FdtPathOffset(fdt, path)           fdt_path_offset (fdt, path)
+#define FdtCheckHeader(p)                     fdt_check_header (p)
+#define FdtPathOffset(fdt, path)              fdt_path_offset (fdt, path)
 #define FdtSubnodeOffsetNameLen(fdt, p, n, l) fdt_subnode_offset_namelen (fdt, p, n, l)
-#define FdtGetProp(fdt, node, name, len)   fdt_getprop (fdt, node, name, len)
-#define FdtSetProp(fdt, node, name, v, l)  fdt_setprop (fdt, node, name, v, l)
-#define FdtAddSubnode(fdt, parent, name)   fdt_add_subnode (fdt, parent, name)
-#define FdtDelProp(fdt, node, name)        fdt_delprop (fdt, node, name)
-#define FdtDelNode(fdt, node)              fdt_del_node (fdt, node)
-#define FdtOverlayApply(fdt, ov)           fdt_overlay_apply (fdt, ov)
-#define FdtOpenInto(fdt, buf, size)        fdt_open_into (fdt, buf, size)
-#define FdtPack(fdt)                       fdt_pack (fdt)
-#define FdtTotalSize(fdt)                  fdt_totalsize (fdt)
-#define FdtStrerror(err)                   fdt_strerror (err)
+#define FdtGetProp(fdt, node, name, len)      fdt_getprop (fdt, node, name, len)
+#define FdtSetProp(fdt, node, name, v, l)     fdt_setprop (fdt, node, name, v, l)
+#define FdtAddSubnode(fdt, parent, name)      fdt_add_subnode (fdt, parent, name)
+#define FdtDelProp(fdt, node, name)           fdt_delprop (fdt, node, name)
+#define FdtDelNode(fdt, node)                 fdt_del_node (fdt, node)
+#define FdtOverlayApply(fdt, ov)              fdt_overlay_apply (fdt, ov)
+#define FdtOpenInto(fdt, buf, size)           fdt_open_into (fdt, buf, size)
+#define FdtPack(fdt)                          fdt_pack (fdt)
+#define FdtTotalSize(fdt)                     fdt_totalsize (fdt)
+#define FdtStrerror(err)                      fdt_strerror (err)
 
 //
 // FdtString (path, property -> string) and FdtValue have no direct libfdt
-// equivalent; the two helpers below keep the few call sites (the test app)
+// equivalent; the helpers below keep the few call sites (the test app)
 // buildable and behave the same for NUL-terminated string properties.
 //
-STATIC
-INLINE
-CONST CHAR8 *
+static inline CONST CHAR8 *
 FdtString (
   IN CONST VOID  *Fdt,
   IN CONST CHAR8 *Node,
@@ -51,9 +50,7 @@ FdtString (
   return fdt_getprop (Fdt, Offset, Prop, NULL);
 }
 
-STATIC
-INLINE
-CONST VOID *
+static inline CONST VOID *
 FdtValue (
   IN CONST VOID  *Fdt,
   IN CONST CHAR8 *Node,
