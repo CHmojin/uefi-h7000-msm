@@ -17,6 +17,7 @@
 
 [Packages]
   MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
   UniXNUPkg/UniXNUPkg.dec
 
 [LibraryClasses]
