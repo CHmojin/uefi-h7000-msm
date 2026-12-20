@@ -33,6 +33,7 @@ void FbConDrawglyph(
 
 void FbConReset(void);
 void FbConScrollUp(void);
+void FbConScrollRows(unsigned Rows);
 void FbConFlush(void);
 
 RETURN_STATUS
@@ -149,11 +150,29 @@ newline:
   m_Position.y += scale_factor;
   m_Position.x = 0;
   if (m_Position.y >= m_MaxPosition.y - scale_factor) {
-    FbConFlush();
-    m_Position.y = 0;
+    //
+    // Screen bottom: scroll one text row up. The original code reset the
+    // cursor to the top and jumped to paint, which for '\n' loops back to
+    // newline forever with interrupts disabled: any firmware whose DEBUG
+    // output exceeds one screen (this SDM660 tree logs the whole DXE
+    // dispatch) hung there, so the dispatcher never finished and BDS never
+    // ran. Consume the newline and repaint printable characters at the new
+    // last row.
+    //
+    FbConScrollRows ((UINTN)FONT_HEIGHT * scale_factor);
+    m_Position.y = m_MaxPosition.y - scale_factor - 1;
+    if ((m_Position.y % scale_factor) != 0) {
+      m_Position.y -= (m_Position.y % scale_factor);
+    }
+    if (m_Position.y < 0) {
+      m_Position.y = 0;
+    }
 
     if (intstate)
       ArmEnableInterrupts();
+    if ((unsigned char)c == '\n') {
+      return;
+    }
     goto paint;
   }
   else {
@@ -262,6 +281,27 @@ void FbConDrawglyph(
       pixels += (stride * bpp);
     }
   }
+}
+
+//
+// Scroll the whole framebuffer up by Rows pixel rows and clear the bottom.
+//
+void FbConScrollRows(unsigned Rows)
+{
+  UINTN  BytesPerPixel = gBpp / 8;
+  UINTN  RowBytes      = (UINTN)gWidth * BytesPerPixel;
+  UINTN  MoveBytes     = (UINTN)Rows * RowBytes;
+  UINTN  TotalBytes    = RowBytes * gHeight;
+  UINT8  *Base;
+
+  if (MoveBytes >= TotalBytes) {
+    return;
+  }
+
+  Base = (UINT8 *)(UINTN)FixedPcdGet32 (PcdMipiFrameBufferAddress);
+  CopyMem (Base, Base + MoveBytes, TotalBytes - MoveBytes);
+  SetMem (Base + TotalBytes - MoveBytes, MoveBytes, 0);
+  FbConFlush ();
 }
 
 /* TODO: Take stride into account */
