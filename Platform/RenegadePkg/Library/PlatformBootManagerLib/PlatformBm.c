@@ -11,6 +11,7 @@
 **/
 
 #include <Guid/EventGroup.h>
+#include <Guid/GlobalVariable.h>
 #include <Guid/SerialPortLibVendor.h>
 #include <Guid/TtyTerm.h>
 #include <IndustryStandard/Pci22.h>
@@ -549,6 +550,41 @@ VOID EFIAPI PlatformBootManagerBeforeConsole(VOID)
   // Register platform-specific boot options and keyboard shortcuts.
   //
   PlatformRegisterOptionsAndKeys();
+
+  //
+  // h7000: put UniXNU first. BDS refreshes auto-created boot options and
+  // SimpleInit enumerates BootOrder afterwards; an option registered here is
+  // never removed by EfiBootManagerRefreshAllBootOption (it is not marked as
+  // auto-created), so UniXNU stays the first boot target and BDS starts it
+  // after the timeout instead of the UEFI Shell.
+  //
+  {
+    EFI_GUID  UnixnuFileGuid = { 0x9B665204, 0xA133, 0x47A2, { 0x93, 0x96, 0x9E, 0x2B, 0x37, 0x0A, 0x4E, 0x25 } };
+    UINT16    UnixnuOption;
+    UnixnuOption = PlatformRegisterFvBootOption (&UnixnuFileGuid, L"UniXNU", LOAD_OPTION_ACTIVE);
+    if (UnixnuOption != 0) {
+      UINT16 *OldOrder = NULL;
+      UINTN   OldSize  = 0;
+      if (!EFI_ERROR (GetEfiGlobalVariable2 (L"BootOrder", (VOID **)&OldOrder, &OldSize)) && (OldOrder != NULL)) {
+        UINTN   OldCount = OldSize / sizeof (UINT16);
+        UINT16 *NewOrder = AllocatePool ((OldCount + 1) * sizeof (UINT16));
+        if (NewOrder != NULL) {
+          UINTN Out = 0;
+          NewOrder[Out++] = UnixnuOption;
+          for (UINTN i = 0; i < OldCount; i++) {
+            if (OldOrder[i] != UnixnuOption) {
+              NewOrder[Out++] = OldOrder[i];
+            }
+          }
+          gRT->SetVariable (L"BootOrder", &gEfiGlobalVariableGuid,
+                            EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS,
+                            Out * sizeof (UINT16), NewOrder);
+          FreePool (NewOrder);
+        }
+        FreePool (OldOrder);
+      }
+    }
+  }
 }
 
 STATIC
